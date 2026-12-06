@@ -1,0 +1,74 @@
+import pandas as pd
+from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+
+# Program 9: K-Nearest Neighbor - Listing 1: Sample Dataset Classification
+dataset = pd.read_csv("knearest csv.csv")
+print(dataset.shape)
+print(dataset.head())
+print(dataset.tail(2))
+
+X = dataset.iloc[:, :-1].values
+y = dataset.iloc[:, 3].values
+
+print(X)
+print(y)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20)
+
+scaler = StandardScaler()
+scaler.fit(X_train)
+X_train = scaler.transform(X_train)
+X_test = scaler.transform(X_test)
+
+classifier = KNeighborsClassifier(n_neighbors=3)
+classifier.fit(X_train, y_train)
+
+y_pred = classifier.predict(X_test)
+
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+
+# Predict new test sample
+sample = [[9.1, 85, 8.0]]
+print(sample)
+predicted = classifier.predict(scaler.transform(sample))
+print("Predicted Class:", predicted)
+
+---------------------------------------------------------------------------------
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+# Load the Iris dataset
+dataset = pd.read_csv("Iris.csv")
+print(dataset.shape)
+print(dataset.head())
+print(dataset.tail(2))
+print(dataset.describe())
+
+# Split features and target labels
+X = dataset.iloc[:, 1:5].values
+y = dataset.iloc[:, 5].values
+
+# Split train and test data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20)
+
+# Train model
+classifier = KNeighborsClassifier(n_neighbors=3)
+classifier.fit(X_train, y_train)
+
+y_pred = classifier.predict(X_test)
+
+# Evaluation
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+
+accuracy = accuracy_score(y_test, y_pred) * 100
+print("Accuracy of our model is equal " + str(round(accuracy, 2)) + "%.")
