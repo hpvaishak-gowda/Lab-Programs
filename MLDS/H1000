@@ -1,0 +1,89 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn import linear_model
+
+# Linear Regression - Listing 1: Simple Linear Regression
+salesdata = {
+    "week": [1, 2, 3, 4, 5],
+    "sales": [1.2, 1.8, 2.6, 3.2, 3.8],
+}
+
+df = pd.DataFrame(salesdata, columns=["week", "sales"])
+
+plt.scatter(df["week"], df["sales"], color="green")
+plt.title("Regression among week and sales")
+plt.xlabel("X - axis - Week")
+plt.ylabel("Y - Dependent - Sales")
+
+X = df[["week"]]
+y = df["sales"]
+
+regr = linear_model.LinearRegression()
+regr.fit(X, y)
+
+print("Intercept:\n", regr.intercept_)
+print("Coefficients:\n", regr.coef_)
+print(
+    "\nThe Regression Equation is:",
+    regr.coef_[0],
+    "* X +",
+    regr.intercept_,
+)
+
+# Fit the model for the given data
+pred = regr.predict(X)
+plt.plot(X, pred)
+plt.show()
+
+# Compute R-squared Error
+print("\nAdjusted R Squared for Regression model:", regr.score(X, y))
+--------------------------------------------------------------------------------
+
+import matplotlib.pyplot as plt
+from sklearn import linear_model
+from sklearn.datasets import make_regression
+
+# Create synthetic dataset with 1 feature
+X, y = make_regression(n_samples=50, n_features=1, noise=0.1)
+
+plt.scatter(X, y, color="green")
+plt.title("Regression among X and y")
+plt.xlabel("X - axis - X")
+plt.ylabel("Y - Dependent - y")
+
+regr = linear_model.LinearRegression()
+regr.fit(X, y)
+
+print("Intercept:\n", regr.intercept_)
+print("Coefficients:\n", regr.coef_)
+print(
+    "\nThe Regression Equation is:",
+    regr.coef_[0],
+    "* X +",
+    regr.intercept_,
+)
+
+pred = regr.predict(X)
+plt.plot(X, pred)
+plt.show()
+
+print("\nAdjusted R Squared for Regression model:", regr.score(X, y))
+
+-------------------------------------------------------------------------------
+
+from sklearn import linear_model
+from sklearn.datasets import make_regression
+
+print("Multiple regression \n\n")
+
+# Create random dataset with 2 features
+X, y = make_regression(n_samples=50, n_features=2, noise=0.1)
+
+regr = linear_model.LinearRegression()
+regr.fit(X, y)
+
+print("Intercept:\n", regr.intercept_)
+print("Coefficients:\n", regr.coef_)
+
+# Compute R-squared Error
+print("\nAdjusted R Squared for Regression model:", regr.score(X, y))
