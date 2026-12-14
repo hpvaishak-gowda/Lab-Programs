@@ -1,0 +1,286 @@
+    //    head
+    //      |
+    //      v
+    // +---------+      +---------+      +---------+
+    // | Student C| --->| Student B| --->| Student A|
+    // | next     |     | next     |     | NULL    |
+    // +---------+      +---------+      +---------+
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct S
+{
+    char usn[20],name[20],programme[30],phone[10];
+    int semester;
+    struct S *next;
+
+} Student;
+
+Student *head = NULL;
+
+// Function to create a new student node
+Student* createStudent()
+{
+    Student *s = (Student* )malloc(sizeof(Student));
+
+    if (s == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    printf("USN: ");
+    scanf("%19s", s->usn);
+
+    getchar();
+
+    printf("Name: ");
+    fgets(s->name, sizeof(s->name), stdin);
+    s->name[strcspn(s->name, "\n")] = '\0';
+
+    printf("Programme: ");
+    fgets(s->programme, sizeof(s->programme), stdin);
+    s->programme[strcspn(s->programme, "\n")] = '\0';
+
+    printf("Semester: ");
+    scanf("%d", &s->semester);
+
+    printf("Phone: ");
+    scanf("%14s", s->phone);
+
+    s->next = NULL;
+
+    return s;
+}
+
+// Function to create a list of n students
+void createList()
+{
+    int n, i;
+    Student *s;
+
+    printf("Enter number of students: ");
+    scanf("%d", &n);
+
+    if (n <= 0)
+    {
+        printf("Invalid number!\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++)
+    {
+        printf("\nStudent %d:\n", i + 1);
+
+        s = createStudent();
+
+        // Insert at beginning
+        s->next = head;
+        head = s;
+
+        printf("Added successfully!\n");
+    }
+
+    printf("\n%d students added successfully.\n", n);
+}
+
+// Function to display all student records
+void display()
+{
+    Student *curr;
+    int count = 0;
+
+    if (head == NULL)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("\nSTUDENT RECORDS\n");
+
+    printf("\n%-12s %-18s %-15s %-6s %-12s\n",
+           "USN", "Name", "Programme", "Sem", "Phone");
+
+    printf("--------------------------------------------------------------------------\n");
+
+    curr = head;
+
+    while (curr != NULL)
+    {
+        printf("%-12s %-18s %-15s %-6d %-12s\n",
+               curr->usn,
+               curr->name,
+               curr->programme,
+               curr->semester,
+               curr->phone);
+
+        curr = curr->next;
+        count++;
+    }
+
+    printf("--------------------------------------------------------------------------\n");
+    printf("Total students: %d\n", count);
+}
+
+// Function to insert a student at the end
+void insertEnd()
+{
+    Student *s;
+    Student *curr;
+
+    s = createStudent();
+
+    if (head == NULL)
+    {
+        head = s;
+    }
+    else
+    {
+        curr = head;
+
+        while (curr->next != NULL)
+        {
+            curr = curr->next;
+        }
+
+        curr->next = s;
+    }
+
+    printf("Student inserted at end successfully!\n");
+}
+
+// Function to delete a student from the end
+void deleteEnd()
+{
+    Student *curr;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    // Case 1: Only one node
+    if (head->next == NULL)
+    {
+        printf("Deleted: %s (%s)\n",
+               head->name, head->usn);
+
+        free(head);
+        head = NULL;
+    }
+    else
+    {
+        // Case 2: More than one node
+        curr = head;
+
+        while (curr->next->next != NULL)
+        {
+            curr = curr->next;
+        }
+
+        printf("Deleted: %s (%s)\n",
+               curr->next->name, curr->next->usn);
+
+        free(curr->next);
+        curr->next = NULL;
+    }
+}
+
+// Function to insert a student at the beginning
+void insertFront()
+{
+    Student *s;
+
+    s = createStudent();
+
+    s->next = head;
+    head = s;
+
+    printf("Student inserted at front successfully!\n");
+}
+
+// Function to delete a student from the beginning
+void deleteFront()
+{
+    Student *temp;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    temp = head;
+
+    head = head->next;
+
+    printf("Deleted: %s (%s)\n",
+           temp->name, temp->usn);
+
+    free(temp);
+}
+
+// Main function
+int main()
+{
+    int choice;
+
+    printf("====================================\n");
+    printf(" STUDENT MANAGEMENT SYSTEM USING SLL\n");
+    printf("====================================\n");
+
+    while (1)
+    {
+        printf("\n1. Create List");
+        printf("\n2. Display");
+        printf("\n3. Insert at End");
+        printf("\n4. Delete at End");
+        printf("\n5. Insert at Front");
+        printf("\n6. Delete at Front");
+        printf("\n7. Exit");
+
+        printf("\n\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                createList();
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                insertEnd();
+                break;
+
+            case 4:
+                deleteEnd();
+                break;
+
+            case 5:
+                insertFront();
+                break;
+
+            case 6:
+                deleteFront();
+                break;
+
+            case 7:
+                printf("Goodbye!\n");
+                return 0;
+
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
