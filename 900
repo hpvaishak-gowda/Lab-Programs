@@ -1,0 +1,250 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX 10
+
+int numCities = 0;
+int adj[MAX][MAX], visited[MAX];
+char cities[MAX][30];
+
+void initGraph()
+{
+    printf("Number of cities (max %d): ", MAX);
+    scanf("%d", &numCities);
+
+    if (numCities <= 0 || numCities > MAX)
+    {
+        printf("Invalid number of cities!\n");
+        numCities = 0;
+        return;
+    }
+
+    // Initialize adjacency matrix
+    for (int i = 0; i < numCities; i++)
+        for (int j = 0; j < numCities; j++)
+            adj[i][j] = 0;
+
+    printf("\nEnter city names:\n");
+
+    for (int i = 0; i < numCities; i++)
+    {
+        printf("City %d: ", i);
+        scanf("%29s", cities[i]);
+    }
+
+    printf("\nEnter connections (1=connected, 0=not connected):\n");
+
+    for (int i = 0; i < numCities; i++)
+    {
+        for (int j = 0; j < numCities; j++)
+        {
+            if (i != j)
+            {
+                do
+                {
+                    printf("%s to %s: ", cities[i], cities[j]);
+                    scanf("%d", &adj[i][j]);
+
+                    if (adj[i][j] != 0 && adj[i][j] != 1)
+                        printf("Enter only 0 or 1!\n");
+
+                } while (adj[i][j] != 0 && adj[i][j] != 1);
+            }
+        }
+    }
+
+    printf("\nGraph created successfully!\n");
+}
+
+void displayGraph()
+{
+    if (numCities == 0)
+    {
+        printf("No graph created!\n");
+        return;
+    }
+
+    printf("\nCities: ");
+
+    for (int i = 0; i < numCities; i++)
+        printf("%d.%s ", i, cities[i]);
+
+    printf("\n\nAdjacency Matrix:\n   ");
+
+    for (int j = 0; j < numCities; j++)
+        printf("%3d", j);
+
+    printf("\n");
+
+    for (int i = 0; i < numCities; i++)
+    {
+        printf("%2d:", i);
+
+        for (int j = 0; j < numCities; j++)
+            printf("%3d", adj[i][j]);
+
+        printf("\n");
+    }
+}
+
+// Depth First Search
+void dfsUtil(int start)
+{
+    visited[start] = 1;
+
+    printf("%s ", cities[start]);
+
+    for (int i = 0; i < numCities; i++)
+    {
+        if (adj[start][i] == 1 && !visited[i])
+            dfsUtil(i);
+    }
+}
+
+void dfs(int start)
+{
+    for (int i = 0; i < numCities; i++)
+        visited[i] = 0;
+
+    printf("\nDFS from %s: ", cities[start]);
+
+    dfsUtil(start);
+
+    int count = 0;
+    printf("\n\nReachability:\n");
+
+    for (int i = 0; i < numCities; i++)
+    {
+        printf("%s %s\n",
+               visited[i] ? "YES" : "NO",
+               cities[i]);
+
+        if (visited[i])
+            count++;
+    }
+
+    printf("Reachable: %d/%d\n", count, numCities);
+}
+
+// Breadth First Search
+void bfs(int start)
+{
+    int queue[MAX];
+    int front = 0, rear = 0;
+
+    for (int i = 0; i < numCities; i++)
+        visited[i] = 0;
+
+    visited[start] = 1;
+    queue[rear++] = start;
+
+    printf("\nBFS from %s: ", cities[start]);
+
+    while (front < rear)
+    {
+        int current = queue[front++];
+
+        printf("%s ", cities[current]);
+
+        for (int i = 0; i < numCities; i++)
+        {
+            if (adj[current][i] == 1 && !visited[i])
+            {
+                visited[i] = 1;
+                queue[rear++] = i;
+            }
+        }
+    }
+
+    int count = 0;
+
+    printf("\n\nReachability:\n");
+
+    for (int i = 0; i < numCities; i++)
+    {
+        printf("%s %s\n",
+               visited[i] ? "YES" : "NO",
+               cities[i]);
+
+        if (visited[i])
+            count++;
+    }
+
+    printf("Reachable: %d/%d\n", count, numCities);
+}
+
+void analyze()
+{
+    if (numCities == 0)
+    {
+        printf("No graph created!\n");
+        return;
+    }
+
+    int start, method;
+
+    printf("\nSelect starting city:\n");
+
+    for (int i = 0; i < numCities; i++)
+        printf("%d.%s ", i, cities[i]);
+
+    printf("\nStart city index: ");
+    scanf("%d", &start);
+
+    if (start < 0 || start >= numCities)
+    {
+        printf("Invalid city index!\n");
+        return;
+    }
+
+    printf("\n1. DFS\n2. BFS\nEnter choice: ");
+    scanf("%d", &method);
+
+    if (method == 1)
+        dfs(start);
+    else if (method == 2)
+        bfs(start);
+    else
+        printf("Invalid traversal choice!\n");
+}
+
+int main()
+{
+    int choice;
+
+    printf("=== CITY CONNECTIVITY SYSTEM ===\n");
+
+    while (1)
+    {
+        printf("\n1. Create Graph");
+        printf("\n2. Display Graph");
+        printf("\n3. Analyze (DFS/BFS)");
+        printf("\n4. Exit");
+        printf("\nEnter choice: ");
+
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                initGraph();
+                break;
+
+            case 2:
+                displayGraph();
+                break;
+
+            case 3:
+                analyze();
+                break;
+
+            case 4:
+                printf("Goodbye!\n");
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
