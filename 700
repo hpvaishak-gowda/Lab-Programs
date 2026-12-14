@@ -1,0 +1,347 @@
+//        head                                                                          tail
+//         |                                                                             |
+//         v                                                                             v
+// +----------------------+  +----------------------+  +----------------------+  +----------------------+
+// |      Employee A      |  |      Employee B      |  |      Employee C      |  |      Employee D      |
+// |----------------------|  |----------------------|  |----------------------|  |----------------------|
+// | prev = NULL          |  | prev = A             |  | prev = B             |  | prev = C             |
+// | next = B             |  | next = C             |  | next = D             |  | next = NULL           |
+// +----------------------+  +----------------------+  +----------------------+  +----------------------+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct E
+{
+    char ssn[20];
+    char name[50];
+    char dept[30];
+    char desig[30];
+    char phone[15];
+    float salary;
+
+    struct E *prev;
+    struct E *next;
+
+} Employee;
+
+Employee *head = NULL;
+Employee *tail = NULL;
+
+// Function to create a new employee node
+Employee* createEmployee()
+{
+    Employee *e = (Employee*)malloc(sizeof(Employee));
+
+    if (e == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    printf("SSN: ");
+    scanf("%19s", e->ssn);
+
+    getchar();
+
+    printf("Name: ");
+    fgets(e->name, sizeof(e->name), stdin);
+    e->name[strcspn(e->name, "\n")] = '\0';
+
+    printf("Department: ");
+    fgets(e->dept, sizeof(e->dept), stdin);
+    e->dept[strcspn(e->dept, "\n")] = '\0';
+
+    printf("Designation: ");
+    fgets(e->desig, sizeof(e->desig), stdin);
+    e->desig[strcspn(e->desig, "\n")] = '\0';
+
+    printf("Salary: ");
+    scanf("%f", &e->salary);
+
+    printf("Phone: ");
+    scanf("%14s", e->phone);
+
+    e->prev = NULL;
+    e->next = NULL;
+
+    return e;
+}
+
+// Function to create a DLL with n employees
+void createList()
+{
+    int n, i;
+    Employee *e;
+
+    printf("Enter number of employees: ");
+    scanf("%d", &n);
+
+    if (n <= 0)
+    {
+        printf("Invalid number!\n");
+        return;
+    }
+
+    for (i = 0; i < n; i++)
+    {
+        printf("\nEmployee %d:\n", i + 1);
+
+        e = createEmployee();
+
+        if (head == NULL)
+        {
+            head = tail = e;
+        }
+        else
+        {
+            tail->next = e;
+            e->prev = tail;
+            tail = e;
+        }
+
+        printf("Added successfully!\n");
+    }
+
+    printf("\n%d employees added successfully.\n", n);
+}
+
+// Function to display employees in forward direction
+void display()
+{
+    Employee *curr;
+    int count = 0;
+
+    if (head == NULL)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("\nEMPLOYEE RECORDS (FORWARD)\n");
+
+    printf("\n%-10s %-16s %-12s %-12s %-10s %-12s\n",
+           "SSN", "Name", "Dept", "Desig", "Salary", "Phone");
+
+    printf("--------------------------------------------------------------------------\n");
+
+    curr = head;
+
+    while (curr != NULL)
+    {
+        printf("%-10s %-16s %-12s %-12s %-10.2f %-12s\n",
+               curr->ssn, curr->name, curr->dept,
+               curr->desig, curr->salary, curr->phone);
+
+        curr = curr->next;
+        count++;
+    }
+
+    printf("--------------------------------------------------------------------------\n");
+    printf("Total employees: %d\n", count);
+}
+
+// Function to display employees in reverse direction
+void displayReverse()
+{
+    Employee *curr;
+    int count = 0;
+
+    if (tail == NULL)
+    {
+        printf("No records found!\n");
+        return;
+    }
+
+    printf("\nEMPLOYEE RECORDS (REVERSE)\n");
+
+    printf("\n%-10s %-16s %-12s %-12s %-10s %-12s\n",
+           "SSN", "Name", "Dept", "Desig", "Salary", "Phone");
+
+    printf("--------------------------------------------------------------------------\n");
+
+    curr = tail;
+
+    while (curr != NULL)
+    {
+        printf("%-10s %-16s %-12s %-12s %-10.2f %-12s\n",
+               curr->ssn, curr->name, curr->dept,
+               curr->desig, curr->salary, curr->phone);
+
+        curr = curr->prev;
+        count++;
+    }
+
+    printf("--------------------------------------------------------------------------\n");
+    printf("Total employees: %d\n", count);
+}
+
+// Function to insert an employee at the end
+void insertEnd()
+{
+    Employee *e;
+
+    e = createEmployee();
+
+    if (head == NULL)
+    {
+        head = tail = e;
+    }
+    else
+    {
+        tail->next = e;
+        e->prev = tail;
+        tail = e;
+    }
+
+    printf("Employee inserted at end successfully!\n");
+}
+
+// Function to delete an employee from the end
+void deleteEnd()
+{
+    Employee *temp;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    temp = tail;
+
+    // Case 1: Only one node
+    if (head == tail)
+    {
+        head = tail = NULL;
+    }
+    else
+    {
+        // Case 2: More than one node
+        tail = tail->prev;
+        tail->next = NULL;
+    }
+
+    printf("Deleted employee: %s (%s)\n",
+           temp->name, temp->ssn);
+
+    free(temp);
+}
+
+// Function to insert an employee at the beginning
+void insertFront()
+{
+    Employee *e;
+
+    e = createEmployee();
+
+    if (head == NULL)
+    {
+        head = tail = e;
+    }
+    else
+    {
+        e->next = head;
+        head->prev = e;
+        head = e;
+    }
+
+    printf("Employee inserted at beginning successfully!\n");
+}
+
+// Function to delete an employee from the beginning
+void deleteFront()
+{
+    Employee *temp;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    temp = head;
+
+    // Case 1: Only one node
+    if (head == tail)
+    {
+        head = tail = NULL;
+    }
+    else
+    {
+        // Case 2: More than one node
+        head = head->next;
+        head->prev = NULL;
+    }
+
+    printf("Deleted employee: %s (%s)\n",
+           temp->name, temp->ssn);
+
+    free(temp);
+}
+
+// Main function
+int main()
+{
+    int choice;
+
+    printf("====================================\n");
+    printf(" EMPLOYEE MANAGEMENT SYSTEM USING DLL\n");
+    printf("====================================\n");
+
+    while (1)
+    {
+        printf("\n1. Create List");
+        printf("\n2. Display Forward");
+        printf("\n3. Display Reverse");
+        printf("\n4. Insert at End");
+        printf("\n5. Delete at End");
+        printf("\n6. Insert at Front");
+        printf("\n7. Delete at Front");
+        printf("\n8. Exit");
+
+        printf("\n\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                createList();
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                displayReverse();
+                break;
+
+            case 4:
+                insertEnd();
+                break;
+
+            case 5:
+                deleteEnd();
+                break;
+
+            case 6:
+                insertFront();
+                break;
+
+            case 7:
+                deleteFront();
+                break;
+
+            case 8:
+                printf("Exiting Employee Management System.\n");
+                return 0;
+
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
