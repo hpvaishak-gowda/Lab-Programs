@@ -1,0 +1,242 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct B
+{
+    long long isbn;
+    char title[100];
+
+    struct B *left;
+    struct B *right;
+
+} Book;
+
+Book *root = NULL;
+
+// Function to create a new book node
+Book* createBook()
+{
+    Book* b = (Book* )malloc(sizeof(Book));
+
+    if (b == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+
+    printf("Enter ISBN: ");
+    scanf("%lld", &b->isbn);
+
+    getchar();
+
+    printf("Enter Book Title: ");
+    fgets(b->title, sizeof(b->title), stdin);
+
+    b->title[strcspn(b->title, "\n")] = '\0';
+
+    b->left = NULL;
+    b->right = NULL;
+
+    return b;
+}
+
+// Function to insert a book into BST
+Book* insertBook(Book *node, Book *newBook)
+{
+    if (node == NULL)
+    {
+        printf("Book inserted successfully!\n");
+        return newBook;
+    }
+
+    if (node->isbn > newBook->isbn)
+    {
+        node->left = insertBook(node->left, newBook);
+    }
+    else if (node->isbn < newBook->isbn)
+    {
+        node->right = insertBook(node->right, newBook);
+    }
+    else
+    {
+        printf("ISBN already exists! Duplicate not allowed.\n");
+        free(newBook);
+    }
+
+    return node;
+}
+
+// Inorder traversal: Left, Root, Right
+void inorder(Book *node)
+{
+    if (node != NULL)
+    {
+        inorder(node->left);
+
+        printf("%-15lld %s\n", node->isbn, node->title);
+
+        inorder(node->right);
+    }
+}
+
+// Preorder traversal: Root, Left, Right
+void preorder(Book *node)
+{
+    if (node != NULL)
+    {
+        printf("%-15lld %s\n", node->isbn, node->title);
+
+        preorder(node->left);
+        preorder(node->right);
+    }
+}
+
+// Postorder traversal: Left, Right, Root
+void postorder(Book *node)
+{
+    if (node != NULL)
+    {
+        postorder(node->left);
+        postorder(node->right);
+
+        printf("%-15lld %s\n", node->isbn, node->title);
+    }
+}
+
+// Function to select and perform traversal
+void traverse()
+{
+    int choice;
+
+    if (root == NULL)
+    {
+        printf("Library is empty!\n");
+        return;
+    }
+
+    printf("\n1. Inorder");
+    printf("\n2. Preorder");
+    printf("\n3. Postorder");
+
+    printf("\nEnter traversal choice: ");
+    scanf("%d", &choice);
+
+    printf("\nISBN            Book Title\n");
+    printf("------------------------------------------\n");
+
+    switch (choice)
+    {
+        case 1:
+            printf("Inorder Traversal:\n");
+            inorder(root);
+            break;
+
+        case 2:
+            printf("Preorder Traversal:\n");
+            preorder(root);
+            break;
+
+        case 3:
+            printf("Postorder Traversal:\n");
+            postorder(root);
+            break;
+
+        default:
+            printf("Invalid traversal choice!\n");
+    }
+}
+
+// Recursive function to search a book by ISBN
+Book* searchBook(Book *node, long long isbn)
+{
+    if (node == NULL || node->isbn == isbn)
+    {
+        return node;
+    }
+
+    if (isbn < node->isbn)
+    {
+        return searchBook(node->left, isbn);
+    }
+    else
+    {
+        return searchBook(node->right, isbn);
+    }
+}
+
+// Function to accept ISBN and display search result
+void search()
+{
+    long long isbn;
+
+    if (root == NULL)
+    {
+        printf("Library is empty!\n");
+        return;
+    }
+
+    printf("Enter ISBN to search: ");
+    scanf("%lld", &isbn);
+
+    Book *result = searchBook(root, isbn);
+
+    if (result != NULL)
+    {
+        printf("\nBook Found!\n");
+        printf("ISBN: %lld\n", result->isbn);
+        printf("Title: %s\n", result->title);
+    }
+    else
+    {
+        printf("Book with ISBN %lld not found!\n", isbn);
+    }
+}
+
+// Main function
+int main()
+{
+    int choice;
+
+    printf("====================================\n");
+    printf(" LIBRARY MANAGEMENT SYSTEM USING BST\n");
+    printf("====================================\n");
+
+    while (1)
+    {
+        printf("\n1. Insert Book");
+        printf("\n2. Traverse BST");
+        printf("\n3. Search Book");
+        printf("\n4. Exit");
+
+        printf("\n\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+            {
+                Book *newBook = createBook();
+                root = insertBook(root, newBook);
+                break;
+            }
+
+            case 2:
+                traverse();
+                break;
+
+            case 3:
+                search();
+                break;
+
+            case 4:
+                printf("Exiting Library Management System.\n");
+                return 0;
+
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
