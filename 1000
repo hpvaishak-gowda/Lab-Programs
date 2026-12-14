@@ -1,0 +1,152 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define SIZE 10
+#define EMPTY -1
+
+int table[SIZE], collisions, insertions;
+
+void initTable()
+{
+    for (int i = 0; i < SIZE; i++)
+        table[i] = EMPTY;
+
+    collisions = 0;
+    insertions = 0;
+}
+
+int hash(int key)
+{
+    return key % SIZE;
+}
+
+void display(const char *method)
+{
+    printf("\n=== %s ===\n", method);
+    printf("Index | Vehicle\n");
+    printf("------|--------\n");
+
+    for (int i = 0; i < SIZE; i++)
+    {
+        if (table[i] == EMPTY)
+            printf("  %d   | Empty\n", i);
+        else
+            printf("  %d   | %d\n", i, table[i]);
+    }
+
+    printf("\nInsertions: %d | Collisions: %d | Load: %.1f%%\n",
+           insertions, collisions,
+           (float)insertions / SIZE * 100);
+}
+
+// Linear Probing
+void linearProbe(int reg)
+{
+    int orig = hash(reg);
+    int idx = orig;
+    int i;
+
+    printf("Inserting %d: hash=%d", reg, orig);
+
+    for (i = 0; i < SIZE; i++)
+    {
+        if (table[idx] == EMPTY)
+        {
+            table[idx] = reg;
+            insertions++;
+            printf(" -> %d [Inserted]\n", idx);
+            return;
+        }
+
+        collisions++;
+        idx = (orig + i + 1) % SIZE;
+        printf(" -> %d", idx);
+    }
+
+    printf(" [TABLE FULL]\n");
+}
+
+// Quadratic Probing
+void quadraticProbe(int reg)
+{
+    int orig = hash(reg);
+    int idx = orig;
+
+    printf("Inserting %d: hash=%d", reg, orig);
+
+    for (int i = 0; i < SIZE; i++)
+    {
+        idx = (orig + i * i) % SIZE;
+
+        if (table[idx] == EMPTY)
+        {
+            table[idx] = reg;
+            insertions++;
+            printf(" -> %d [Inserted]\n", idx);
+            return;
+        }
+
+        collisions++;
+
+        if (i < SIZE - 1)
+            printf(" -> %d", (orig + (i + 1) * (i + 1)) % SIZE);
+    }
+
+    printf(" [NO EMPTY LOCATION FOUND]\n");
+}
+
+void demo(int method)
+{
+    int vehicles[] = {1234, 2344, 3412, 4123, 5678};
+
+    initTable();
+
+    printf("\n=== %s DEMO ===\n",
+           method ? "QUADRATIC" : "LINEAR");
+
+    for (int i = 0; i < 5; i++)
+    {
+        if (method == 0)
+            linearProbe(vehicles[i]);
+        else
+            quadraticProbe(vehicles[i]);
+    }
+
+    display(method ? "QUADRATIC PROBING" :
+                     "LINEAR PROBING");
+}
+
+int main()
+{
+    int choice;
+
+    printf("=== VEHICLE REGISTRATION SYSTEM ===\n");
+
+    while (1)
+    {
+        printf("\n1. Linear Demo");
+        printf("\n2. Quadratic Demo");
+        printf("\n3. Exit");
+        printf("\nChoice: ");
+
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                demo(0);
+                break;
+
+            case 2:
+                demo(1);
+                break;
+
+            case 3:
+                printf("Goodbye!\n");
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
